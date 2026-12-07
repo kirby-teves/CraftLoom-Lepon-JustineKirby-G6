@@ -4,11 +4,18 @@
 {% block content %}
 <div class="card">
   <h1>Delete material?</h1>
+  {% if used_in %}
+  <p><strong>{{ material.name }}</strong> can't be deleted because these recipes use it:</p>
+  <ul>{% for item in used_in %}<li><a href="{% url 'recipes:detail' item.product_id %}">{{ item.product.name }}</a></li>{% endfor %}</ul>
+  <p class="muted">Remove it from those recipes first, then try again.</p>
+  <a class="btn secondary" href="{% url 'supplies:list' %}">Back to supplies</a>
+  {% else %}
   <p>This will permanently delete <strong>{{ material.name }}</strong>.</p>
   <form method="post">
     {% csrf_token %}
     <button class="btn danger" type="submit">Yes, delete</button>
     <a class="btn secondary" href="{% url 'supplies:list' %}">Cancel</a>
   </form>
+  {% endif %}
 </div>
 {% endblock %}

@@ -1,8 +1,11 @@
 from django import forms
 
-from .models import Category, Material
+from craftloom.utils import normalize_name
 
-UNIT_SUGGESTIONS = ["pcs", "g", "kg", "ml", "l", "m", "cm", "yd", "sheet", "roll", "spool", "skein"]
+from .models import Category, Material
+from .units import UNIT_SUGGESTIONS, can_convert, normalize_unit
+
+__all__ = ["CategoryForm", "MaterialForm", "UNIT_SUGGESTIONS"]
 
 
 class CategoryForm(forms.ModelForm):
@@ -15,7 +18,9 @@ class CategoryForm(forms.ModelForm):
         self.owner = owner
 
     def clean_name(self):
-        name = self.cleaned_data["name"].strip()
+        name = normalize_name(self.cleaned_data["name"])
+        if not name:
+            raise forms.ValidationError("Category name is required.")
         if Category.objects.filter(owner=self.owner, name__iexact=name).exists():
             raise forms.ValidationError("You already have a category with this name.")
         return name
@@ -29,6 +34,9 @@ class MaterialForm(forms.ModelForm):
             "quantity_in_stock": "Quantity in stock",
             "unit_cost": "Cost per unit (PHP)",
             "reorder_level": "Low-stock alert level",
+        }
+        help_texts = {
+            "unit": "g, kg, ml, l, cm, m and yd can be converted in recipes. Other units (pcs, sheet, ...) can't.",
         }
         widgets = {
             "unit": forms.TextInput(attrs={"list": "unit-options", "placeholder": "e.g. g, pcs, yd"}),
@@ -45,7 +53,9 @@ class MaterialForm(forms.ModelForm):
         self.fields["category"].empty_label = "Uncategorized"
 
     def clean_name(self):
-        name = self.cleaned_data["name"].strip()
+        name = normalize_name(self.cleaned_data["name"])
+        if not name:
+            raise forms.ValidationError("Material name is required.")
         duplicates = Material.objects.filter(owner=self.owner, name__iexact=name)
         if self.instance.pk:
             duplicates = duplicates.exclude(pk=self.instance.pk)
@@ -54,7 +64,18 @@ class MaterialForm(forms.ModelForm):
         return name
 
     def clean_unit(self):
-        return self.cleaned_data["unit"].strip().lower()
+        unit = normalize_unit(self.cleaned_data["unit"])
+        if not unit:
+            raise forms.ValidationError("Unit is required.")
+        if self.instance.pk:
+            used_units = set(self.instance.recipe_items.values_list("unit", flat=True))
+            blocked = sorted(u for u in used_units if not can_convert(u, unit))
+            if blocked:
+                raise forms.ValidationError(
+                    f"This material is used in recipes measured in {', '.join(blocked)}, "
+                    f"which can't be converted to {unit}. Choose a compatible unit."
+                )
+        return unit
 
     def clean_unit_cost(self):
         cost = self.cleaned_data["unit_cost"]

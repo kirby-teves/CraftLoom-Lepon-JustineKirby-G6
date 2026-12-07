@@ -17,10 +17,7 @@
     <tr>
       <td>{{ c.name }} <span class="muted">({{ c.material_count }})</span></td>
       <td style="text-align:right">
-        <form method="post" action="{% url 'supplies:category_delete' c.pk %}" class="inline-form">
-          {% csrf_token %}
-          <button class="linkbtn-danger" type="submit">Delete</button>
-        </form>
+        <a class="link-danger" href="{% url 'supplies:category_delete' c.pk %}">Delete</a>
       </td>
     </tr>
     {% endfor %}

@@ -3,6 +3,8 @@ from decimal import Decimal
 from django.conf import settings
 from django.core.validators import MinValueValidator
 from django.db import models
+from django.db.models import Q
+from django.db.models.functions import Lower
 
 ZERO = Decimal("0")
 
@@ -15,7 +17,10 @@ class Category(models.Model):
     class Meta:
         ordering = ["name"]
         verbose_name_plural = "categories"
-        constraints = [models.UniqueConstraint(fields=["owner", "name"], name="unique_category_per_owner")]
+        constraints = [
+            models.UniqueConstraint("owner", Lower("name"), name="unique_category_per_owner_ci"),
+            models.CheckConstraint(condition=~Q(name=""), name="category_name_not_blank"),
+        ]
 
     def __str__(self):
         return self.name
@@ -34,7 +39,14 @@ class Material(models.Model):
 
     class Meta:
         ordering = ["name"]
-        constraints = [models.UniqueConstraint(fields=["owner", "name"], name="unique_material_per_owner")]
+        constraints = [
+            models.UniqueConstraint("owner", Lower("name"), name="unique_material_per_owner_ci"),
+            models.CheckConstraint(condition=~Q(name=""), name="material_name_not_blank"),
+            models.CheckConstraint(condition=~Q(unit=""), name="material_unit_not_blank"),
+            models.CheckConstraint(condition=Q(quantity_in_stock__gte=0), name="material_stock_not_negative"),
+            models.CheckConstraint(condition=Q(unit_cost__gte=0), name="material_cost_not_negative"),
+            models.CheckConstraint(condition=Q(reorder_level__gte=0), name="material_reorder_not_negative"),
+        ]
 
     def __str__(self):
         return f"{self.name} ({self.unit})"
