@@ -1,10 +1,10 @@
 {% extends "base.html" %}
-{% block title %}Edit quantity{% endblock %}
+{% block title %}Edit recipe material{% endblock %}
 {% block width %}narrow{% endblock %}
 {% block content %}
 <div class="card">
-  <h1>Edit quantity</h1>
-  <p class="muted">{{ item.material.name }} ({{ item.material.unit }}) in {{ item.product.name }}</p>
+  <h1>Edit recipe material</h1>
+  <p class="muted">{{ item.material.name }} in {{ item.product.name }}. The material is measured in {{ item.material.unit }} at ₱{{ item.material.unit_cost|floatformat:2 }} per {{ item.material.unit }}.</p>
   <form method="post" novalidate>
     {% csrf_token %}
     {% include "accounts/_form_fields.html" %}
