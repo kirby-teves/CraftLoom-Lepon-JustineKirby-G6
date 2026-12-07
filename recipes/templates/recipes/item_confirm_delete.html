@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Remove material{% endblock %}
+{% block width %}narrow{% endblock %}
+{% block content %}
+<div class="card">
+  <h1>Remove material?</h1>
+  <p>This will remove <strong>{{ item.material.name }}</strong> ({{ item.quantity_used|floatformat:"-3" }} {{ item.unit }}) from the recipe for <strong>{{ item.product.name }}</strong>. The material stays in your supplies.</p>
+  <form method="post">
+    {% csrf_token %}
+    <button class="btn danger" type="submit">Yes, remove</button>
+    <a class="btn secondary" href="{% url 'recipes:detail' item.product_id %}">Cancel</a>
+  </form>
+</div>
+{% endblock %}

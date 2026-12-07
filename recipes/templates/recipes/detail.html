@@ -32,19 +32,24 @@
 </div>
 <div class="card">
   <h2>Recipe</h2>
+  {% if product.has_unit_problems %}<p class="errorlist">Some materials use a unit that can't be converted, so they are left out of the cost. Edit them to fix the cost.</p>{% endif %}
   {% if items %}
   <div style="overflow-x:auto"><table>
     <tr><th>Material</th><th>Quantity</th><th>Cost per unit</th><th>Line cost</th>{% if can_edit %}<th></th>{% endif %}</tr>
     {% for item in items %}
     <tr>
       <td>{{ item.material.name }}</td>
-      <td>{{ item.quantity_used|floatformat:"-3" }} {{ item.material.unit }}</td>
-      <td>₱{{ item.material.unit_cost|floatformat:2 }}</td>
+      <td>
+        {{ item.quantity_used|floatformat:"-3" }} {{ item.unit }}
+        {% if item.is_converted %}<div class="muted small">= {{ item.converted_display }} {{ item.material.unit }}</div>{% endif %}
+        {% if item.unit_mismatch %}<div class="badge warn">Can't convert {{ item.unit }} to {{ item.material.unit }}</div>{% endif %}
+      </td>
+      <td>₱{{ item.material.unit_cost|floatformat:2 }} / {{ item.material.unit }}</td>
       <td>₱{{ item.line_cost|floatformat:2 }}</td>
       {% if can_edit %}
       <td class="actions">
         <a href="{% url 'recipes:item_edit' item.pk %}">Edit</a> ·
-        <form method="post" action="{% url 'recipes:item_delete' item.pk %}" class="inline-form">{% csrf_token %}<button class="linkbtn-danger" type="submit">Remove</button></form>
+        <a class="link-danger" href="{% url 'recipes:item_delete' item.pk %}">Remove</a>
       </td>
       {% endif %}
     </tr>
