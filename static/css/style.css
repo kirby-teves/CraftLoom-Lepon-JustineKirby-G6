@@ -79,3 +79,4 @@ textarea{width:100%;padding:.6rem .7rem;border:1px solid var(--line);border-radi
 .error-code{font-size:4rem;font-weight:700;color:var(--brand);line-height:1}
 .btn:disabled{opacity:.6;cursor:not-allowed}
 input[type=checkbox]{width:auto}
+.small{font-size:.85rem}
