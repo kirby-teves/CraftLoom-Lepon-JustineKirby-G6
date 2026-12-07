@@ -1,6 +1,8 @@
 from django.contrib.auth.models import AbstractUser
 from django.core.validators import RegexValidator
 from django.db import models
+from django.db.models import Q
+from django.db.models.functions import Lower
 
 
 class User(AbstractUser):
@@ -16,7 +18,14 @@ class User(AbstractUser):
         validators=[RegexValidator(r"^\+?[0-9\s\-]{7,20}$", "Enter a valid contact number.")],
     )
     business_name = models.CharField(max_length=120, blank=True)
-    profile_photo = models.ImageField(upload_to="profile_photos/", blank=True, null=True)
+    photo_data = models.BinaryField(null=True, blank=True, editable=False)
+
+    class Meta(AbstractUser.Meta):
+        constraints = [
+            models.UniqueConstraint(Lower("email"), name="unique_user_email_ci"),
+            models.UniqueConstraint(Lower("username"), name="unique_user_username_ci"),
+            models.CheckConstraint(condition=Q(role__in=["admin", "artisan"]), name="user_role_valid"),
+        ]
 
     def save(self, *args, **kwargs):
         if self.is_superuser:
@@ -30,3 +39,7 @@ class User(AbstractUser):
     @property
     def display_name(self):
         return self.get_full_name() or self.username
+
+    @property
+    def has_photo(self):
+        return bool(self.photo_data)

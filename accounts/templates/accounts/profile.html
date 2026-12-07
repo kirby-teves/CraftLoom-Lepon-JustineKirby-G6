@@ -3,7 +3,7 @@
 {% block content %}
 <div class="card">
   <div class="profile-head">
-    {% if profile_user.profile_photo %}<img class="avatar" src="{{ profile_user.profile_photo.url }}" alt="Profile photo">
+    {% if profile_user.has_photo %}<img class="avatar" src="{% url 'profile_photo' %}" alt="Profile photo">
     {% else %}<div class="avatar">{{ profile_user.username|first|upper }}</div>{% endif %}
     <div><h1 style="margin:0">{{ profile_user.display_name }}</h1><span class="badge">{{ profile_user.get_role_display }}</span></div>
   </div>
