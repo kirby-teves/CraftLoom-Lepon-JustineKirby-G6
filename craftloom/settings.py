@@ -66,6 +66,8 @@ DATABASES = {
 if "test" in sys.argv and config("TEST_WITH_SQLITE", default=False, cast=bool):
     DATABASES = {"default": {"ENGINE": "django.db.backends.sqlite3", "NAME": ":memory:"}}
 
+TEST_RUNNER = "craftloom.test_runner.KeepDbRunner"
+
 if "test" in sys.argv:
     PASSWORD_HASHERS = ["django.contrib.auth.hashers.MD5PasswordHasher"]
 
